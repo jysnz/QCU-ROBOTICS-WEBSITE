@@ -51,7 +51,7 @@ export default function SiteHeader() {
     setOpen(false);
   };
 
-  if (pathname.startsWith("/admin")) return null; // the admin area has its own chrome
+  if (pathname.startsWith("/admin") || pathname === "/path-planner") return null;
 
   const link = (n: (typeof NAV)[number]) => {
     const isSection = "section" in n;
