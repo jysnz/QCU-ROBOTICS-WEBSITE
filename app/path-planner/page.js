@@ -299,10 +299,10 @@ export default function Planner() {
   const editedMotion = selectedMotion ?? motions.findLast((motion) => selected
     && motion.waypointId === selected.id && MOVEMENT_TYPES[motion.kind].drive) ?? motions[0];
   const canRun = motions.length > 0;
+  const duration = frames ? (frames.length - 1) * STEP_MS : 0;
   const playbackLabel = playing ? "Pause" : frames && elapsed < duration ? "Resume" : "Simulate";
   const routeLength = route.slice(1).reduce((total, point, i) => total + distance(route[i], point), 0);
   const trace = useMemo(() => frames && pointsString(frames.filter((_, i) => i % 4 === 0 || i === frames.length - 1)), [frames]);
-  const duration = frames ? (frames.length - 1) * STEP_MS : 0;
   const simPose = frames && frames[Math.min(frames.length - 1, Math.floor(elapsed / STEP_MS))];
   const activeMotion = simPose && motions[Math.max(0, simPose.motion - 1)];
   const activeWaypointId = activeMotion?.waypointId;
@@ -376,6 +376,12 @@ export default function Planner() {
     setDrawing((current) => current.past.length
       ? { ...current, ...current.past.at(-1), past: current.past.slice(0, -1) }
       : current);
+  }
+
+  function clearPath() {
+    changeDrawing((current) => ({ points: [current.points[0]], overrides: {} }));
+    setSelectedId(null);
+    setSelectedMotionKey(null);
   }
 
   function updatePoint(id, changes) {
@@ -663,12 +669,8 @@ export default function Planner() {
           <div className="map-actions">
             <button className="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)"
               disabled={!drawing.past.length} onClick={undo}><Icon name="undo" /></button>
-            <button className="icon-button" aria-label="Clear path" title="Clear path"
-              disabled={!steps.length} onClick={() => {
-                changeDrawing((current) => ({ points: [current.points[0]], overrides: {} }));
-                setSelectedId(null);
-                setSelectedMotionKey(null);
-              }}>
+            <button className="icon-button map-clear" aria-label="Clear path" title="Clear path"
+              disabled={!steps.length} onClick={clearPath}>
               <Icon name="trash" />
             </button>
           </div>
@@ -773,7 +775,7 @@ export default function Planner() {
             <span className="measure">{routeLength.toFixed(1)} in
               <span className="route-movement-count"> · {motions.length} {motions.length === 1 ? "movement" : "movements"}</span>
             </span>
-            {hasEstimate && <span className="plan-estimate">Est. <strong>{estimatedTime} s</strong></span>}
+            {hasEstimate && <span className="plan-estimate">Est. total <strong>{estimatedTime} s</strong></span>}
           </div>
         </div>
       </section>
@@ -850,17 +852,32 @@ export default function Planner() {
           <h2>Draw path</h2>
           <label className="check-row"><input type="checkbox" checked={reverse} onChange={(event) => updatePlanSettings({ reverse: event.target.checked })} />
             <span>Drive new movements backward</span></label>
+          <button type="button" className="button settings-clear" disabled={!steps.length} onClick={clearPath}>
+            <Icon name="trash" />Clear path
+          </button>
         </section>
 
         <section className="panel waypoints movement-panel" ref={movementsPanel} tabIndex={-1} aria-labelledby="movements-title">
           <div className="panel-heading">
             <h2 id="movements-title">Movements <span className="count">{motions.length}</span></h2>
-            {hasEstimate && <span className="plan-estimate">Est. <strong>{estimatedTime} s</strong></span>}
+            {hasEstimate && <span className="plan-estimate">Est. total <strong>{estimatedTime} s</strong></span>}
           </div>
           <div className="movement-buttons" aria-label="Add movement">
             {Object.entries(MOVEMENT_TYPES).map(([kind, { label }]) =>
               <button key={kind} className="button" onClick={() => addMovement(kind)}>{label}</button>)}
           </div>
+          <form className="movement-picker" onSubmit={(event) => {
+            event.preventDefault();
+            const kind = new FormData(event.currentTarget).get("kind");
+            if (kind) addMovement(kind);
+          }}>
+            <select name="kind" aria-label="Movement type" defaultValue="" required>
+              <option value="" disabled>Choose movement</option>
+              {Object.entries(MOVEMENT_TYPES).map(([kind, { label }]) =>
+                <option key={kind} value={kind}>{label}</option>)}
+            </select>
+            <button type="submit" className="button" aria-label="Add movement">Add</button>
+          </form>
           {motions.length > 0 && <ol className="waypoint-list">
             {motions.map((motion, index) => <li key={motion.key}>
               <button aria-current={activeMotion?.key === motion.key ? "step" : undefined}

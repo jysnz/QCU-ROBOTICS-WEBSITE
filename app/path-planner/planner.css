@@ -15,7 +15,6 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
   --selected: #34365b;
   --gutter: clamp(12px, 2vw, 36px);
   --mono: "Cascadia Code", Consolas, monospace;
-  font-family: "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
   line-height: normal;
@@ -31,7 +30,6 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
   button:disabled { cursor: default; }
   :focus-visible { outline: 2px solid var(--aqua); outline-offset: 3px; }
   h1, h2, p { margin: 0; }
-  h1, h2 { font-family: inherit; }
   h1 { font-weight: 700; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; letter-spacing: -.04em; }
   h2 { font-size: 22px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
 
@@ -101,7 +99,7 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
   }
   .ruler {
     position: absolute; display: flex; justify-content: space-between; color: var(--muted);
-    font: 11px/1 var(--mono); user-select: none; pointer-events: none;
+    font-size: 11px; line-height: 1; user-select: none; pointer-events: none;
   }
   .horizontal { bottom: calc(100% + 7px); width: 100%; }
   .vertical { right: calc(100% + 7px); height: 100%; align-items: end; flex-direction: column; }
@@ -151,9 +149,10 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
   .start-key { background: #eee7ff; border-color: #8161dc; }
   .end-key { background: #fff2d2; border-color: #a86600; }
   .sim-key { background: #c7faef; border-color: #0b907a; }
-  .measure { font: 13px/1.4 var(--mono); color: var(--muted); white-space: nowrap; }
+  .measure, .plan-estimate, .count, .number-chip, .ruler, .input-shell input { font-variant-numeric: tabular-nums; }
+  .measure { font-size: 13px; line-height: 1.4; color: var(--muted); white-space: nowrap; }
   .map-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; }
-  .plan-estimate { color: var(--aqua); font: 13px/1.4 var(--mono); white-space: nowrap; }
+  .plan-estimate { color: var(--aqua); font-size: 13px; line-height: 1.4; white-space: nowrap; }
   .playback { border-bottom: 1px solid var(--border); background: #14323e; font-size: 15px; }
   .playback input { flex: 1; min-width: 45px; min-height: 44px; }
   .playback select { width: auto; min-width: 64px; }
@@ -185,7 +184,7 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
     width: 100%; border-radius: 8px; min-height: 46px; color: var(--ink); font-size: 16px;
     border: 1px solid #5a708c; padding: 6px 10px; background: var(--input);
   }
-  .input-shell input { padding-right: 30px; font-family: var(--mono); }
+  .input-shell input { padding-right: 30px; }
   .input-shell input:disabled { color: var(--muted); background: #222b43; }
   .input-shell input::placeholder { color: #aebed2; opacity: 1; }
   .input-shell input::-webkit-inner-spin-button { appearance: none; }
@@ -194,7 +193,7 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
   input[type="checkbox"] { width: 20px; height: 20px; margin: 0; }
   input[type="checkbox"], input[type="range"] { accent-color: var(--accent); }
   .waypoints h2 { display: flex; gap: 8px; align-items: center; }
-  .count { color: #e7e3ff; background: #3e3d65; padding: 3px 8px; border-radius: 6px; font: 14px var(--mono); }
+  .count { color: #e7e3ff; background: #3e3d65; padding: 3px 8px; border-radius: 6px; font-size: 14px; }
   .empty { margin: 0 20px 20px; background: #101a2b; border: 1px dashed #687b96; border-radius: 9px; padding: 16px; font-size: 15px; line-height: 1.5; color: var(--muted); }
   .waypoint-list { margin: 0; list-style: none; padding: 0 12px 8px; max-height: 140px; overflow: auto; scrollbar-gutter: stable; }
   .waypoint-list button {
@@ -206,7 +205,7 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
   .waypoint-list .measure { margin-left: auto; }
   .number-chip {
     display: grid; place-items: center; width: 26px; height: 26px; flex: none;
-    font: 14px var(--mono); border: 1px solid #a797f5; color: #e7e3ff; border-radius: 50%;
+    font-size: 14px; border: 1px solid #a797f5; color: #e7e3ff; border-radius: 50%;
   }
   .waypoint-list button[aria-pressed="true"] .number-chip { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
   .number-chip.straight { border-radius: 4px; }
@@ -270,7 +269,7 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
     .topbar-inner { min-height: 50px; padding-inline: 8px; gap: 8px; }
     .brand { gap: 8px; }
     .brand-logo { width: 34px; height: 34px; }
-    .brand h1 { font-weight: 700; font-size: 21px; }
+    .brand h1 { font-weight: 700; font-size: clamp(18px, 5vw, 21px); }
     .brand p, .field-title { display: none; }
     .button.settings-toggle, .button.plan-files-button { min-height: 44px; padding-inline: 10px; font-size: 14px; }
     .header-actions {
@@ -285,11 +284,10 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
       display: grid; grid-template: "map" minmax(0, 1fr) "info" auto "playback" auto "tools" auto / minmax(0, 1fr);
       border-inline: 0; border-radius: 0;
     }
-    .map-toolbar { grid-area: tools; min-height: 54px; padding: 4px 6px; gap: 4px; border-top: 1px solid var(--border); }
-    .map-toolbar .touch-map-controls { flex: 1; gap: 4px; }
-    .touch-map-controls select, .touch-map-controls .map-backward { font-size: 13px; padding-inline: 6px; }
-    .button.waypoints-toggle { min-height: 44px; width: 44px; flex: none; padding: 0; }
-    .waypoints-toggle span { display: none; }
+    .map-toolbar { grid-area: tools; min-height: 54px; padding: 4px 8px; gap: 8px; border-top: 1px solid var(--border); }
+    .map-toolbar .touch-map-controls { flex: 1; min-width: 0; }
+    .touch-map-controls select { font-size: 14px; }
+    .button.waypoints-toggle { min-height: 44px; flex: none; padding-inline: 10px; }
     .waypoints-toggle svg { display: block; }
     .map-actions { gap: 4px; }
     .map-actions .icon-button { width: 44px; min-height: 44px; }
@@ -349,7 +347,7 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
       padding: 6px; border: 0; gap: 5px;
     }
     .map-toolbar .touch-map-controls { flex: none; gap: 4px; }
-    .touch-map-controls select, .touch-map-controls .map-backward { font-size: 13px; padding-inline: 5px; }
+    .touch-map-controls select { font-size: 14px; }
     .button.waypoints-toggle { display: inline-flex; min-height: 44px; width: auto; font-size: 14px; padding-inline: 8px; }
     .waypoints-toggle span { display: inline; }
     .waypoints-toggle svg { display: block; }
@@ -375,7 +373,7 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
         / minmax(220px, 30%) minmax(0, 1fr);
     }
     .movements-open .movement-panel > .panel-heading { grid-area: heading; border-bottom: 1px solid var(--border); }
-    .movements-open .movement-buttons { grid-area: add; padding-top: 8px; }
+    .movements-open .movement-picker { grid-area: add; padding-top: 8px; }
     .movements-open .movement-panel > .waypoint-list { grid-area: list; align-self: start; }
     .movements-open .movement-panel > .waypoint-editor {
       grid-area: parameters; border-top: 0; border-inline-start: 1px solid var(--border);
@@ -413,8 +411,16 @@ html:has(.path-planner) { scrollbar-gutter: auto; }
     white-space: normal;
   }
 
-  @media (max-width: 700px) {
-    .movement-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .movement-picker, .button.settings-clear { display: none; }
+
+  @media (max-width: 700px), (any-pointer: coarse) and (min-width: 561px) and (max-width: 1050px) and (max-height: 620px) and (orientation: landscape) {
+    .movement-buttons, .button.map-backward, .icon-button.map-clear { display: none; }
+    .button.settings-clear { display: inline-flex; justify-self: start; min-height: 44px; font-size: 14px; }
+    .movement-picker {
+      display: flex; align-items: center; gap: 8px; padding: 0 14px 10px;
+    }
+    .movement-picker select { min-width: 0; }
+    .movement-picker .button { flex: none; min-height: 46px; }
   }
 
   .advanced-settings summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
