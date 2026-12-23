@@ -1,0 +1,61 @@
+html:has(.strategy-page),
+body:has(.strategy-page) {
+  overflow: clip;
+  overscroll-behavior: none;
+}
+
+html:has(.strategy-page) {
+  scrollbar-gutter: auto;
+}
+
+#site:has(.strategy-page) {
+  min-height: 100dvh;
+  height: 100dvh;
+}
+
+#site:has(.strategy-page) > .flex-1 {
+  min-height: 0;
+}
+
+.page-in:has(> .strategy-page),
+.strategy-page {
+  height: 100%;
+}
+
+.strategy-map {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.strategy-map,
+.strategy-map > svg {
+  touch-action: none;
+}
+
+.strategy-map > svg {
+  width: min(100cqw, 100cqh);
+}
+
+.strategy-map-dialog {
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  background: #0a0b0f;
+}
+
+.strategy-fullscreen-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
+  height: 100%;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  background: #0a0b0f;
+}

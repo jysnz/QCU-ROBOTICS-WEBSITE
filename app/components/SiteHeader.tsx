@@ -19,6 +19,7 @@ const NAV = [
 export default function SiteHeader() {
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const showNavigation = pathname !== "/strategize";
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState("");
   const active = isHome ? seen : "";
@@ -82,28 +83,29 @@ export default function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1" aria-label="Main">{NAV.map(link)}</nav>
-
-        <div className="flex items-center gap-2">
-          <a href={JOIN_TEAM_FORM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm group">
-            Join the team
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </a>
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="lg:hidden grid h-10 w-10 place-items-center rounded-lg border border-slate-600 text-slate-300 transition-colors hover:text-white"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
+        {showNavigation && <>
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Main">{NAV.map(link)}</nav>
+          <div className="flex items-center gap-2">
+            <a href={JOIN_TEAM_FORM_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm group">
+              Join the team
+              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className="lg:hidden grid h-10 w-10 place-items-center rounded-lg border border-slate-600 text-slate-300 transition-colors hover:text-white"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </>}
       </div>
 
       {/* mobile menu: height animates with a grid-row transition */}
-      <div id="mobile-nav" className={`lg:hidden grid transition-[grid-template-rows] duration-300 ease-out-quint ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+      {showNavigation && <div id="mobile-nav" className={`lg:hidden grid transition-[grid-template-rows] duration-300 ease-out-quint ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
         <nav className="overflow-hidden" aria-label="Mobile" inert={!open}>
           <div className="flex flex-col gap-1 border-t border-slate-700 px-4 py-3">
             {NAV.map((n) => {
@@ -121,7 +123,7 @@ export default function SiteHeader() {
             })}
           </div>
         </nav>
-      </div>
+      </div>}
     </header>
   );
 }

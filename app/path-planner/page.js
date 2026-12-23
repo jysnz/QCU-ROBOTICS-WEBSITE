@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { flushSync } from "react-dom";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import CompetitionFieldMap from "../components/CompetitionFieldMap";
 import {
   bearing, clamp, DEFAULT_SPACING, DEFAULT_START, distance, exportCode, exportMotorEncoderSetup,
   FIELD_HALF, FIELD_SIZE, movementDefaults, MOVEMENT_TYPES, normalize, planMotions, round, WAYPOINT_LIMIT,
@@ -706,7 +707,7 @@ export default function Planner() {
                   addFromKeyboard();
                 }
               }}>
-              <image href="/path-planner/field.png" x="0.55" y="0.33" width="144" height="144" />
+              <CompetitionFieldMap />
               {route.length > 1 && <g pointerEvents="none">
                 <polyline className="route-shadow" points={pointsString(route)} />
                 {route.slice(1).map((point, index) => <line key={index}
