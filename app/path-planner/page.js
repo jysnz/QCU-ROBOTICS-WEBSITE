@@ -4,6 +4,8 @@ import Image from "next/image";
 import { flushSync } from "react-dom";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import CompetitionFieldMap from "../components/CompetitionFieldMap";
+import NumberField from "./NumberField";
+import { downloadText } from "../lib/downloadText";
 import {
   bearing, clamp, DEFAULT_SPACING, DEFAULT_START, distance, exportCode, exportMotorEncoderSetup,
   FIELD_HALF, FIELD_SIZE, movementDefaults, MOVEMENT_TYPES, normalize, planMotions, round, WAYPOINT_LIMIT,
@@ -28,29 +30,6 @@ function Icon({ name }) {
     stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
     <path d={pathIcons[name]} />
   </svg>;
-}
-
-function NumberField({ label, value, onCommit, min, max, unit, placeholder, disabled, inputRef, precision = 2 }) {
-  const [draft, setDraft] = useState(null);
-  return <label className="number-field">
-    <span>{label}</span>
-    <span className="input-shell">
-      <input ref={inputRef} type="number" step="any" min={min} max={max} value={draft ?? value ?? ""}
-        placeholder={placeholder} disabled={disabled}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
-        onBlur={(event) => {
-          if (draft !== null && !event.currentTarget.validity.badInput) {
-            const parsed = draft === "" ? null : Number(draft);
-            if (parsed === null || Number.isFinite(parsed)) {
-              onCommit(parsed === null ? null : round(clamp(parsed, min, max), precision));
-            }
-          }
-          setDraft(null);
-        }} />
-      <span className="unit">{unit}</span>
-    </span>
-  </label>;
 }
 
 function FieldWithHelp({ label, helpText, children }) {
@@ -233,15 +212,6 @@ function coordinate(x, y, limit = WAYPOINT_LIMIT) {
 }
 
 const emptyPlan = { points: [DEFAULT_START], overrides: {}, settings: DEFAULT_PLAN_SETTINGS };
-
-function downloadText(content, name, type) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 export default function Planner() {
   const [drawing, setDrawing] = useState({ ...emptyPlan, past: [] });
